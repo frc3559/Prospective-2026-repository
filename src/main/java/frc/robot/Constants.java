@@ -82,8 +82,12 @@ public final class Constants {
   public static final class OIConstants {
     public static final int kDriverControllerPort = 0;
     public static final int kOperatorControllerPort = 1;
+  }
+//MMotor stands for Miscellaneous Motor. These are obscure details about motors, usually determining speed.
+  public static final class MMotorConstants {
     public static final double kDriveDeadband = 0.05;
     public static final double kDriveSpeedModifier = 1;
+    public static final double kArmWheelSpeedModifier = 0.3;
   }
 
   public static final class AutoConstants {

@@ -10,6 +10,7 @@ import edu.wpi.first.wpilibj.TimedRobot;
 import edu.wpi.first.wpilibj.XboxController;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
+import frc.robot.Constants.MMotorConstants;
 import frc.robot.Constants.OIConstants;
 
 
@@ -28,6 +29,9 @@ public class Robot extends TimedRobot {
   //Motor declarations -- arm
   SparkMax armJoint = new SparkMax(20, MotorType.kBrushless);
   SparkMax armWheel = new SparkMax(21, MotorType.kBrushless);
+  //Motor declarations -- grabber
+  SparkMax grabberJoint = new SparkMax(22, MotorType.kBrushless);
+
 
   /**
    * This function is run when the robot is first started up and should be used for any
@@ -106,11 +110,11 @@ public class Robot extends TimedRobot {
      
 
     if (m_operatorController.getAButton()){
-      armWheel.set(0.3);
+      armWheel.set(MMotorConstants.kArmWheelSpeedModifier);
       //set to .1 to see which way it goes. Was .75
     } else {
     if (m_operatorController.getBButton()){
-      armWheel.set(-0.3);
+      armWheel.set(-MMotorConstants.kArmWheelSpeedModifier);
     } else {
       armWheel.set(0);
     }

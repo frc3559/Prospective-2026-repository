@@ -17,6 +17,7 @@ import edu.wpi.first.wpilibj.XboxController;
 import edu.wpi.first.wpilibj.PS4Controller.Button;
 import frc.robot.Constants.AutoConstants;
 import frc.robot.Constants.DriveConstants;
+import frc.robot.Constants.MMotorConstants;
 import frc.robot.Constants.OIConstants;
 import frc.robot.subsystems.DriveSubsystem;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -51,9 +52,9 @@ public class RobotContainer {
         // Turning is controlled by the X axis of the right stick.
         new RunCommand(
             () -> m_robotDrive.drive(
-                -MathUtil.applyDeadband(m_driverController.getLeftY()*OIConstants.kDriveSpeedModifier, OIConstants.kDriveDeadband)*OIConstants.kDriveSpeedModifier,
-                -MathUtil.applyDeadband(m_driverController.getLeftX()*OIConstants.kDriveSpeedModifier, OIConstants.kDriveDeadband)*OIConstants.kDriveSpeedModifier,
-                -MathUtil.applyDeadband(m_driverController.getRightX()*OIConstants.kDriveSpeedModifier, OIConstants.kDriveDeadband)*OIConstants.kDriveSpeedModifier,
+                -MathUtil.applyDeadband(m_driverController.getLeftY()*MMotorConstants.kDriveSpeedModifier, MMotorConstants.kDriveDeadband)*MMotorConstants.kDriveSpeedModifier,
+                -MathUtil.applyDeadband(m_driverController.getLeftX()*MMotorConstants.kDriveSpeedModifier, MMotorConstants.kDriveDeadband)*MMotorConstants.kDriveSpeedModifier,
+                -MathUtil.applyDeadband(m_driverController.getRightX()*MMotorConstants.kDriveSpeedModifier, MMotorConstants.kDriveDeadband)*MMotorConstants.kDriveSpeedModifier,
                 true),
             m_robotDrive));
   }
