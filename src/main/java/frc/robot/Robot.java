@@ -10,6 +10,7 @@ import edu.wpi.first.wpilibj.TimedRobot;
 import edu.wpi.first.wpilibj.XboxController;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
+import frc.robot.Constants.DriveConstants;
 import frc.robot.Constants.MMotorConstants;
 import frc.robot.Constants.OIConstants;
 
@@ -27,10 +28,10 @@ public class Robot extends TimedRobot {
   //Operator Controller
   XboxController m_operatorController = new XboxController(OIConstants.kOperatorControllerPort);
   //Motor declarations -- arm
-  SparkMax armJoint = new SparkMax(20, MotorType.kBrushless);
-  SparkMax armWheel = new SparkMax(21, MotorType.kBrushless);
+  SparkMax armJoint = new SparkMax(DriveConstants.kArmJointCanId, MotorType.kBrushless);
+  SparkMax armWheel = new SparkMax(DriveConstants.kArmWheelCanId, MotorType.kBrushless);
   //Motor declarations -- grabber
-  SparkMax grabberJoint = new SparkMax(22, MotorType.kBrushless);
+  SparkMax grabberWheel = new SparkMax(DriveConstants.kGrabberWheelCanId, MotorType.kBrushless);
 
 
   /**
@@ -87,7 +88,9 @@ public class Robot extends TimedRobot {
 
   /** This function is called periodically during autonomous. */
   @Override
-  public void autonomousPeriodic() {}
+  public void autonomousPeriodic() {
+    
+  }
 
   @Override
   public void teleopInit() {
@@ -107,11 +110,16 @@ public class Robot extends TimedRobot {
     //if (Math.abs(m_operatorController.getLeftY())>.05){
     armJoint.set(-m_operatorController.getLeftY());/*}*/ 
     //else {armJoint.set(0);}
-     
+    
+    //if (!limit switch is pressed)     to be added eventually
+    if (m_operatorController.getLeftTriggerAxis()>0){
+    grabberWheel.set(m_operatorController.getLeftTriggerAxis());
+  } else {grabberWheel.set(-m_operatorController.getRightTriggerAxis());
+  }
+
 
     if (m_operatorController.getAButton()){
       armWheel.set(MMotorConstants.kArmWheelSpeedModifier);
-      //set to .1 to see which way it goes. Was .75
     } else {
     if (m_operatorController.getBButton()){
       armWheel.set(-MMotorConstants.kArmWheelSpeedModifier);

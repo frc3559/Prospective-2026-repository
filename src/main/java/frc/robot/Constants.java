@@ -56,6 +56,10 @@ public final class Constants {
     public static final int kFrontRightTurningCanId = 14;
     public static final int kRearRightTurningCanId = 16;
 
+    public static final int kArmJointCanId = 20;
+    public static final int kArmWheelCanId = 21;
+    public static final int kGrabberWheelCanId = 22;;
+
 
   
 
@@ -86,8 +90,8 @@ public final class Constants {
 //MMotor stands for Miscellaneous Motor. These are obscure details about motors, usually determining speed.
   public static final class MMotorConstants {
     public static final double kDriveDeadband = 0.05;
-    public static final double kDriveSpeedModifier = 1;
-    public static final double kArmWheelSpeedModifier = 0.3;
+    public static final double kDriveSpeedModifier = .85;
+    public static final double kArmWheelSpeedModifier = 0.5;
   }
 
   public static final class AutoConstants {
