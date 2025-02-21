@@ -4,8 +4,10 @@
 
 package frc.robot;
 
-import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
+import com.revrobotics.spark.SparkMax;
+
+import edu.wpi.first.wpilibj.DigitalInput;
 import edu.wpi.first.wpilibj.TimedRobot;
 import edu.wpi.first.wpilibj.XboxController;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -13,8 +15,6 @@ import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import frc.robot.Constants.DriveConstants;
 import frc.robot.Constants.MMotorConstants;
 import frc.robot.Constants.OIConstants;
-
-
 /**
  * The VM is configured to automatically run this class, and to call the functions corresponding to
  * each mode, as described in the TimedRobot documentation. If you change the name of this class or
@@ -31,8 +31,13 @@ public class Robot extends TimedRobot {
   SparkMax armJoint = new SparkMax(DriveConstants.kArmJointCanId, MotorType.kBrushless);
   SparkMax armWheel = new SparkMax(DriveConstants.kArmWheelCanId, MotorType.kBrushless);
   //Motor declarations -- grabber
-  SparkMax grabberWheel = new SparkMax(DriveConstants.kGrabberWheelCanId, MotorType.kBrushless);
+  //SparkMax grabberWheel = new SparkMax(DriveConstants.kGrabberWheelCanId, MotorType.kBrushless);
+  //Limit Switch Declarations
+  DigitalInput grabberSwitch = new DigitalInput(0);
+  DigitalInput elevatorUpSwitch = new DigitalInput(1);
+  DigitalInput elevatorDownSwitch = new DigitalInput(2);
 
+  
 
   /**
    * This function is run when the robot is first started up and should be used for any
@@ -111,12 +116,17 @@ public class Robot extends TimedRobot {
     armJoint.set(-m_operatorController.getLeftY());/*}*/ 
     //else {armJoint.set(0);}
     
-    //if (!limit switch is pressed)     to be added eventually
-    if (m_operatorController.getLeftTriggerAxis()>0){
-    grabberWheel.set(m_operatorController.getLeftTriggerAxis());
-  } else {grabberWheel.set(-m_operatorController.getRightTriggerAxis());
-  }
 
+
+/**     if (!grabberSwitch.get()){
+    if (m_operatorController.getLeftTriggerAxis()>0){
+    grabberWheel.set(-m_operatorController.getLeftTriggerAxis());
+  } else {grabberWheel.set(m_operatorController.getRightTriggerAxis());
+  }
+} else {grabberWheel.set(0);}
+ */
+
+Classes.armWheelRun();
 
     if (m_operatorController.getAButton()){
       armWheel.set(MMotorConstants.kArmWheelSpeedModifier);

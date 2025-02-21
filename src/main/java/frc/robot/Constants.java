@@ -58,7 +58,7 @@ public final class Constants {
 
     public static final int kArmJointCanId = 20;
     public static final int kArmWheelCanId = 21;
-    public static final int kGrabberWheelCanId = 22;;
+    //public static final int kGrabberWheelCanId = 22;;
 
 
   
@@ -92,6 +92,7 @@ public final class Constants {
     public static final double kDriveDeadband = 0.05;
     public static final double kDriveSpeedModifier = .85;
     public static final double kArmWheelSpeedModifier = 0.5;
+    public static final double kgrabberWheelSpeedModifier = 0.5;
   }
 
   public static final class AutoConstants {
@@ -103,6 +104,8 @@ public final class Constants {
     public static final double kPXController = 1;
     public static final double kPYController = 1;
     public static final double kPThetaController = 1;
+
+    
 
     // Constraint for the motion profiled robot angle controller
     public static final TrapezoidProfile.Constraints kThetaControllerConstraints = new TrapezoidProfile.Constraints(
