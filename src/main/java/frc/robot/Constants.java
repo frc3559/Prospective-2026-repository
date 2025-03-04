@@ -58,8 +58,9 @@ public final class Constants {
 
     public static final int kArmJointCanId = 20;
     public static final int kArmWheelCanId = 21;
-    //public static final int kGrabberWheelCanId = 22;;
-
+    public static final int kGrabberWheelCanId = 22;;
+    public static final int kElevatorLiftCanId = 23;
+    public static final int kElevatorJointCanId = 24;
 
   
 
@@ -93,6 +94,8 @@ public final class Constants {
     public static final double kDriveSpeedModifier = .85;
     public static final double kArmWheelSpeedModifier = 0.5;
     public static final double kgrabberWheelSpeedModifier = 0.5;
+    public static final double kElevatorLiftSpeedModifier = 0.5;
+    public static final double kElevatorJointSpeedModifier = 0.5;
   }
 
   public static final class AutoConstants {
