@@ -89,6 +89,7 @@ public class DriveSubsystem extends SubsystemBase {
       e.printStackTrace();
       System.err.println("Failed to initialize RobotConfig: " + e.getMessage());
     }
+
    if (config != null){
     // Configure AutoBuilder last
     AutoBuilder.configure(

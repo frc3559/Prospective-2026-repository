@@ -91,7 +91,8 @@ public final class Constants {
 //MMotor stands for Miscellaneous Motor. These are obscure details about motors, usually determining speed.
   public static final class MMotorConstants {
     public static final double kDriveDeadband = 0.05;
-    public static final double kDriveSpeedModifier = .85;
+//######################## Remember to change this value for competition! ##################### 
+    public static final double kDriveSpeedModifier = 1;
     public static final double kArmWheelSpeedModifier = 0.5;
     public static final double kgrabberWheelSpeedModifier = 0.5;
     public static final double kElevatorLiftSpeedModifier = 0.5;
@@ -99,8 +100,8 @@ public final class Constants {
   }
 
   public static final class AutoConstants {
-    public static final double kMaxSpeedMetersPerSecond = 3;
-    public static final double kMaxAccelerationMetersPerSecondSquared = 3;
+    public static final double kMaxSpeedMetersPerSecond = 2.0;
+    public static final double kMaxAccelerationMetersPerSecondSquared = 1.5;
     public static final double kMaxAngularSpeedRadiansPerSecond = Math.PI;
     public static final double kMaxAngularSpeedRadiansPerSecondSquared = Math.PI;
 

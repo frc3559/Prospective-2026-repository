@@ -45,7 +45,10 @@ public class RobotContainer {
 
   // The driver's controller
   XboxController m_driverController = new XboxController(OIConstants.kDriverControllerPort);
-    
+  
+  public Command selectAutonomousCommand() {
+    return autoChooser.getSelected();
+  }
 
   /**
    * The container for the robot. Contains subsystems, OI devices, and commands.
@@ -74,9 +77,6 @@ public class RobotContainer {
             m_robotDrive));
   }
 
-  /**public Command getAutonomousCommand() {
-    return autoChooser.getSelected();
-  }*/
 
   /**
    * Use this method to define your button->command mappings. Buttons can be
