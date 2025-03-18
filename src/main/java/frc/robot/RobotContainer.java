@@ -6,7 +6,14 @@ package frc.robot;
 
 import java.util.List;
 
+import static edu.wpi.first.wpilibj2.command.Commands.*;
+
+import com.fasterxml.jackson.databind.ser.std.BooleanSerializer;
 import com.pathplanner.lib.auto.AutoBuilder;
+import com.pathplanner.lib.auto.NamedCommands;
+import com.revrobotics.RelativeEncoder;
+import com.revrobotics.spark.SparkMax;
+import com.revrobotics.spark.SparkLowLevel.MotorType;
 
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.controller.PIDController;
@@ -18,14 +25,21 @@ import edu.wpi.first.math.trajectory.Trajectory;
 import edu.wpi.first.math.trajectory.TrajectoryConfig;
 import edu.wpi.first.math.trajectory.TrajectoryGenerator;
 import edu.wpi.first.wpilibj.PS4Controller.Button;
+import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.wpilibj.PS4Controller;
+import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj.XboxController;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.RunCommand;
 import edu.wpi.first.wpilibj2.command.SwerveControllerCommand;
+import edu.wpi.first.wpilibj2.command.button.CommandPS4Controller;
+import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.JoystickButton;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.robot.Constants.AutoConstants;
+import frc.robot.Constants.ControllerConstants;
 import frc.robot.Constants.DriveConstants;
 import frc.robot.Constants.MMotorConstants;
 import frc.robot.Constants.OIConstants;
@@ -41,24 +55,39 @@ public class RobotContainer {
   // The robot's subsystems
   private final DriveSubsystem m_robotDrive = new DriveSubsystem();
     //sendableChosoer
-  private final SendableChooser<Command> autoChooser;
+  private final SendableChooser<Command> autoChooser = new SendableChooser<>();
+
+  //spark maxes
+  private final SparkMax m_lock = new SparkMax(20, MotorType.kBrushless);
+  private final SparkMax m_lift = new SparkMax(21, MotorType.kBrushless);
+
+  //encoders for lock
+  private final RelativeEncoder m_lockencEncoder = m_lock.getEncoder();
+
+  //timer for basic auto
+  private Timer autoTimer = new Timer();
+  private double autospeed;
+
+  private boolean robotOriented;
 
   // The driver's controller
-  XboxController m_driverController = new XboxController(OIConstants.kDriverControllerPort);
+  CommandXboxController m_driverController = new CommandXboxController(OIConstants.kDriverControllerPort);
+  CommandXboxController m_operatorController = new CommandXboxController(OIConstants.kOperatorControllerPort);
   
-  public Command selectAutonomousCommand() {
-    return autoChooser.getSelected();
-  }
 
   /**
    * The container for the robot. Contains subsystems, OI devices, and commands.
    */
   public RobotContainer() {
-    autoChooser = AutoBuilder.buildAutoChooser();
 
-    // Another option that allows you to specify the default auto by its name
-    // autoChooser = AutoBuilder.buildAutoChooser("My Default Auto");
+    m_robotDrive.configureAutobuilder();
 
+    //put named commands here
+    //example
+    //NamedCommands.registerCommand("test", null);
+
+    autoChooser.addOption("Auto A", AutoBuilder.buildAuto("Auto A"));
+    autoChooser.addOption("Auto B", AutoBuilder.buildAuto("Auto B"));
     SmartDashboard.putData("Auto Chooser", autoChooser);
    
     // Configure the button bindings
@@ -72,9 +101,13 @@ public class RobotContainer {
             () -> m_robotDrive.drive(
                 -MathUtil.applyDeadband(m_driverController.getLeftY()*MMotorConstants.kDriveSpeedModifier, MMotorConstants.kDriveDeadband)*MMotorConstants.kDriveSpeedModifier,
                 -MathUtil.applyDeadband(m_driverController.getLeftX()*MMotorConstants.kDriveSpeedModifier, MMotorConstants.kDriveDeadband)*MMotorConstants.kDriveSpeedModifier,
-                -MathUtil.applyDeadband(m_driverController.getRightX()*MMotorConstants.kDriveSpeedModifier, MMotorConstants.kDriveDeadband)*MMotorConstants.kDriveSpeedModifier,
-                true),
+                -MathUtil.applyDeadband(m_driverController.getRawAxis(4)*MMotorConstants.kDriveSpeedModifier, MMotorConstants.kDriveDeadband)*MMotorConstants.kDriveSpeedModifier,
+                robotOriented),
             m_robotDrive));
+
+            m_lockencEncoder.setPosition(0);
+
+            robotOriented = true;
   }
 
 
@@ -88,10 +121,44 @@ public class RobotContainer {
    * {@link JoystickButton}.
    */
   private void configureButtonBindings() {
-    new JoystickButton(m_driverController, Button.kR1.value)
-        .whileTrue(new RunCommand(
-            () -> m_robotDrive.setX(),
-            m_robotDrive));
+
+    //robot oriented mode switch, robot oriented is activated normally, invert if field oriented is desired normally
+    m_driverController.button(ControllerConstants.yButton).onTrue(runOnce(() -> robotOriented = false)).onFalse(runOnce(() -> robotOriented = true));
+
+    //run lock motor until encoder reports > limit
+    m_operatorController.povLeft().whileTrue(runEnd(() -> m_lock.set(-0.1), () -> m_lock.set(0)).withTimeout(0.2));
+    m_operatorController.povRight().whileTrue(runEnd(() -> m_lock.set(0.1), () -> m_lock.set(0)).withTimeout(0.2));
+
+    //run lift up and down
+    m_operatorController.povUp().whileTrue(runEnd(() -> m_lift.set(1), () -> m_lift.set(0)));
+    m_operatorController.povDown().whileTrue(runEnd(() -> m_lift.set(-1), () -> m_lift.set(0)));
+  }
+
+  public void driveForward() {
+    autoTimer.start();
+
+    if (autoTimer.get() < 2) {
+      autospeed = -0.5;
+    } else {
+      autospeed = 0;
+    }
+
+    m_robotDrive.drive(autospeed, 0, 0, false);
+  }
+
+  public Command getAutonomousCommand() {
+    return autoChooser.getSelected();
+    //The above line(pathplanner integration) won't work until we rewrite all subsystems to command, which is necessary for pathplanner
+    //return run(() -> driveForward()); 
+    //return null;
+  }
+
+  public void telemetry() {
+    SmartDashboard.putNumber("drive controller right X", m_driverController.getRightX());
+    SmartDashboard.putNumber("drive controller left X", m_driverController.getLeftX());
+    SmartDashboard.putNumber("drive controller left Y", m_driverController.getLeftY());
+    SmartDashboard.putNumber("drive heading", m_robotDrive.getHeading());
+    SmartDashboard.putBoolean("robot oriented", robotOriented);
   }
 
   /**
@@ -99,6 +166,8 @@ public class RobotContainer {
    *
    * @return the command to run in autonomous
    */
+
+   /**
   public Command getAutonomousCommand() {
     // Create config for trajectory
     TrajectoryConfig config = new TrajectoryConfig(
@@ -139,5 +208,6 @@ public class RobotContainer {
     // Run path following command, then stop at the end.
     return swerveControllerCommand.andThen(() -> m_robotDrive.drive(0, 0, 0, false));
   }
+    */
     
 }

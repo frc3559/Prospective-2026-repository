@@ -5,9 +5,8 @@
 package frc.robot;
 
 import com.revrobotics.spark.SparkLowLevel.MotorType;
-import com.revrobotics.AbsoluteEncoder;
 import com.revrobotics.spark.SparkMax;
-import edu.wpi.first.networktables.NetworkTable;
+
 import edu.wpi.first.wpilibj.DigitalInput;
 import edu.wpi.first.wpilibj.TimedRobot;
 import edu.wpi.first.wpilibj.XboxController;
@@ -30,20 +29,11 @@ public class Robot extends TimedRobot {
   private Command m_autonomousCommand;
 
   private RobotContainer m_robotContainer;
-  // Operator Controller
-  XboxController m_operatorController = new XboxController(OIConstants.kOperatorControllerPort);
-  // Motor declarations -- arm
-  SparkMax armJoint = new SparkMax(DriveConstants.kArmJointCanId, MotorType.kBrushless);
-  SparkMax armWheel = new SparkMax(DriveConstants.kArmWheelCanId, MotorType.kBrushless);
-  // Motor declarations -- grabber
-  // SparkMax grabberWheel = new SparkMax(DriveConstants.kGrabberWheelCanId,
-  // MotorType.kBrushless);
-  // Limit Switch Declarations
-  DigitalInput grabberSwitch = new DigitalInput(0);
+  
   // Absolute Encoder Declarations
 
-  //LimeLight
-  
+  // LimeLight
+
   /**
    * This function is run when the robot is first started up and should be used
    * for any
@@ -77,6 +67,7 @@ public class Robot extends TimedRobot {
     // robot's periodic
     // block in order for anything in the Command-based framework to work.
     CommandScheduler.getInstance().run();
+    m_robotContainer.telemetry();
   }
 
   /** This function is called once each time the robot enters Disabled mode. */
@@ -112,7 +103,6 @@ public class Robot extends TimedRobot {
   /** This function is called periodically during autonomous. */
   @Override
   public void autonomousPeriodic() {
-
   }
 
   @Override
@@ -128,63 +118,8 @@ public class Robot extends TimedRobot {
 
   /** This function is called periodically during operator control. */
   @Override
+  
   public void teleopPeriodic() {
-    // this needs tested so badly, may need to be made negative.
-    // if (Math.abs(m_operatorController.getLeftY())>.05){
-    armJoint.set(-m_operatorController.getLeftY());/*
-  * }
-  * else {armJoint.set(0);}
-  */
 
-    /**
-     * if (!grabberSwitch.get()){
-     * if (m_operatorController.getLeftTriggerAxis()>0){
-     * grabberWheel.set(-m_operatorController.getLeftTriggerAxis());
-     * } else {grabberWheel.set(m_operatorController.getRightTriggerAxis());
-     * }
-     * } else {grabberWheel.set(0);}
-     */
-
-   
-
-    if (m_operatorController.getAButton()) {
-      armWheel.set(MMotorConstants.kArmWheelSpeedModifier);
-    } else {
-      if (m_operatorController.getBButton()) {
-        armWheel.set(-MMotorConstants.kArmWheelSpeedModifier);
-      } else {
-        armWheel.set(0);
-      }
-    }
   }
-  // Need to reverse wheel also
-
-  @Override
-  public void testInit() {
-    // Cancels all running commands at the start of test mode.
-    CommandScheduler.getInstance().cancelAll();
-  }
-
-    /** This function is called once when the robot is first started up. */
-    @Override
-    public void simulationInit() {
-    }
-  
-    /** This function is called periodically whilst in simulation. */
-    @Override
-    public void simulationPeriodic() {
-    }
-  
-    /**
-     * this creates a wait
-     * 
-     * @param time - Time to wait in milliseconds.
-     */
-    public static void wait(int time) {
-      try {
-        Thread.sleep(time);
-      } catch (InterruptedException ex) {
-        Thread.currentThread().interrupt();
-      }
-    }
 }

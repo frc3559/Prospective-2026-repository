@@ -25,11 +25,11 @@ public final class Constants {
   public static final class DriveConstants {
     // Driving Parameters - Note that these are not the maximum capable speeds of
     // the robot, rather the allowed maximum speeds
-    public static final double kMaxSpeedMetersPerSecond = 4.8;
+    public static final double kMaxSpeedMetersPerSecond = 4.46;
     public static final double kMaxAngularSpeed = 2 * Math.PI; // radians per second
 
     // Chassis configuration
-    public static final double kTrackWidth = Units.inchesToMeters(26.5);
+    public static final double kTrackWidth = Units.inchesToMeters(25.375);
     // Distance between centers of right and left wheels on robot
     public static final double kWheelBase = Units.inchesToMeters(26.5);
     // Distance between front and back wheels on robot
@@ -56,12 +56,13 @@ public final class Constants {
     public static final int kFrontRightTurningCanId = 14;
     public static final int kRearRightTurningCanId = 16;
 
-    public static final int kArmJointCanId = 20;
-    public static final int kArmWheelCanId = 21;
-    public static final int kGrabberWheelCanId = 22;;
+    //public static final int kArmJointCanId = 20;
+    //public static final int kArmWheelCanId = 21;
+    public static final int kGrabberWheelCanId = 22;
     public static final int kElevatorLiftCanId = 23;
     public static final int kElevatorJointCanId = 24;
-
+    public static final int kElevatorLift2CanId = 25;
+    public static final int kElevatorLift3CanId = 26;
   
 
     public static final boolean kGyroReversed = false;
@@ -94,9 +95,17 @@ public final class Constants {
 //######################## Remember to change this value for competition! ##################### 
     public static final double kDriveSpeedModifier = 1;
     public static final double kArmWheelSpeedModifier = 0.5;
-    public static final double kgrabberWheelSpeedModifier = 0.5;
+    public static final double kGrabberWheelSpeedModifier = 0.5;
     public static final double kElevatorLiftSpeedModifier = 0.5;
     public static final double kElevatorJointSpeedModifier = 0.5;
+    public static final double kLifterSpeedModifier = 1;
+  }
+
+  public static final class ControllerConstants{
+    public static final int aButton = 1;
+    public static final int bButton = 2;
+    public static final int xButton = 3;
+    public static final int yButton = 4;
   }
 
   public static final class AutoConstants {
