@@ -98,7 +98,7 @@ public final class Constants {
     public static final double kGrabberWheelSpeedModifier = 0.5;
     public static final double kElevatorLiftSpeedModifier = 0.5;
     public static final double kElevatorJointSpeedModifier = 0.5;
-    public static final double kLifterSpeedModifier = 1;
+    public static final double kClimberSpeedModifier = 1;
   }
 
   public static final class ControllerConstants{
