@@ -11,6 +11,7 @@ import static edu.wpi.first.wpilibj2.command.Commands.*;
 import com.fasterxml.jackson.databind.ser.std.BooleanSerializer;
 import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.auto.NamedCommands;
+import com.revrobotics.AbsoluteEncoder;
 import com.revrobotics.RelativeEncoder;
 import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
@@ -26,6 +27,7 @@ import edu.wpi.first.math.trajectory.TrajectoryConfig;
 import edu.wpi.first.math.trajectory.TrajectoryGenerator;
 import edu.wpi.first.wpilibj.PS4Controller.Button;
 import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.wpilibj.DutyCycleEncoder;
 import edu.wpi.first.wpilibj.PS4Controller;
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj.XboxController;
@@ -45,6 +47,7 @@ import frc.robot.Constants.MMotorConstants;
 import frc.robot.Constants.OIConstants;
 import frc.robot.subsystems.DriveSubsystem;
 
+
 /*
  * This class is where the bulk of the robot should be declared.  Since Command-based is a
  * "declarative" paradigm, very little robot logic should actually be handled in the {@link Robot}
@@ -60,6 +63,8 @@ public class RobotContainer {
   //spark maxes
   private final SparkMax m_lock = new SparkMax(20, MotorType.kBrushless);
   private final SparkMax m_lift = new SparkMax(21, MotorType.kBrushless);
+  private final SparkMax m_grabberWheel = new SparkMax(22, MotorType.kBrushless);
+  private final SparkMax m_grabberJoint = new SparkMax(24, MotorType.kBrushless);
 
   //encoders for lock
   private final RelativeEncoder m_lockencEncoder = m_lock.getEncoder();
@@ -132,6 +137,13 @@ public class RobotContainer {
     //run lift up and down
     m_operatorController.povUp().whileTrue(runEnd(() -> m_lift.set(1), () -> m_lift.set(0)));
     m_operatorController.povDown().whileTrue(runEnd(() -> m_lift.set(-1), () -> m_lift.set(0)));
+
+    //run grabber claw intake/shoot
+    m_operatorController.leftTrigger().whileTrue(runEnd(() -> m_grabberWheel.set(-m_operatorController.getLeftTriggerAxis()*MMotorConstants.kGrabberWheelSpeedModifier), () -> m_grabberWheel.set(0)));
+    m_operatorController.rightTrigger().whileTrue(runEnd(() -> m_grabberWheel.set(m_operatorController.getRightTriggerAxis()*MMotorConstants.kGrabberWheelSpeedModifier), () -> m_grabberWheel.set(0)));
+
+    //run grabber joint
+    m_operatorController.button(ControllerConstants.aButton).whileTrue(runEnd(() -> m_grabberJoint.set(m_operatorController.getLeftY()*MMotorConstants.kGrabberJointSpeedModifier), () -> m_grabberJoint.set(0)));
   }
 
   public void driveForward() {
@@ -147,9 +159,9 @@ public class RobotContainer {
   }
 
   public Command getAutonomousCommand() {
-    return autoChooser.getSelected();
+    //return autoChooser.getSelected();
     //The above line(pathplanner integration) won't work until we rewrite all subsystems to command, which is necessary for pathplanner
-    //return run(() -> driveForward()); 
+    return run(() -> driveForward()); 
     //return null;
   }
 
@@ -158,7 +170,7 @@ public class RobotContainer {
     SmartDashboard.putNumber("drive controller left X", m_driverController.getLeftX());
     SmartDashboard.putNumber("drive controller left Y", m_driverController.getLeftY());
     SmartDashboard.putNumber("drive heading", m_robotDrive.getHeading());
-    SmartDashboard.putBoolean("robot oriented", robotOriented);
+    SmartDashboard.putNumber("Grabber arm absolute position", m_grabberJoint.getAbsoluteEncoder().getPosition());
   }
 
   /**

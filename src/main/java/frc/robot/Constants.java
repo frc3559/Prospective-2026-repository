@@ -56,13 +56,8 @@ public final class Constants {
     public static final int kFrontRightTurningCanId = 14;
     public static final int kRearRightTurningCanId = 16;
 
-    //public static final int kArmJointCanId = 20;
-    //public static final int kArmWheelCanId = 21;
     public static final int kGrabberWheelCanId = 22;
-    public static final int kElevatorLiftCanId = 23;
     public static final int kElevatorJointCanId = 24;
-    public static final int kElevatorLift2CanId = 25;
-    public static final int kElevatorLift3CanId = 26;
   
 
     public static final boolean kGyroReversed = false;
@@ -96,8 +91,7 @@ public final class Constants {
     public static final double kDriveSpeedModifier = 1;
     public static final double kArmWheelSpeedModifier = 0.5;
     public static final double kGrabberWheelSpeedModifier = 0.5;
-    public static final double kElevatorLiftSpeedModifier = 0.5;
-    public static final double kElevatorJointSpeedModifier = 0.5;
+    public static final double kGrabberJointSpeedModifier = 0.75;
     public static final double kClimberSpeedModifier = 1;
   }
 
