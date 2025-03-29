@@ -90,17 +90,13 @@ public final class Constants {
 //######################## Remember to change this value for competition! ##################### 
     public static final double kDriveSpeedModifier = 1;
     public static final double kArmWheelSpeedModifier = 0.5;
-    public static final double kGrabberWheelSpeedModifier = 0.5;
-    public static final double kGrabberJointSpeedModifier = 0.75;
+    public static final double kGrabberWheelOutSpeed = 0.7;
+    public static final double kGrabberWheelInSpeed = 0.4;
+    public static final double kGrabberJointSpeed = 0.25;
     public static final double kClimberSpeedModifier = 1;
   }
 
-  public static final class ControllerConstants{
-    public static final int aButton = 1;
-    public static final int bButton = 2;
-    public static final int xButton = 3;
-    public static final int yButton = 4;
-  }
+
 
   public static final class AutoConstants {
     public static final double kMaxSpeedMetersPerSecond = 2.0;
