@@ -56,9 +56,7 @@ public final class Constants {
     public static final int kFrontRightTurningCanId = 14;
     public static final int kRearRightTurningCanId = 16;
 
-    public static final int kGrabberWheelCanId = 22;
-    public static final int kElevatorJointCanId = 24;
-  
+    public static final int elevatorCanID = 21;
 
     public static final boolean kGyroReversed = false;
   }
@@ -89,11 +87,6 @@ public final class Constants {
     public static final double kDriveDeadband = 0.05;
 //######################## Remember to change this value for competition! ##################### 
     public static final double kDriveSpeedModifier = 1;
-    public static final double kArmWheelSpeedModifier = 0.5;
-    public static final double kGrabberWheelOutSpeed = 0.7;
-    public static final double kGrabberWheelInSpeed = 0.4;
-    public static final double kGrabberJointSpeed = 0.25;
-    public static final double kClimberSpeedModifier = 1;
   }
 
 

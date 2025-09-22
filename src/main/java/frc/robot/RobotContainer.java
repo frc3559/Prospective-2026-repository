@@ -9,13 +9,12 @@ import static edu.wpi.first.wpilibj2.command.Commands.runEnd;
 import static edu.wpi.first.wpilibj2.command.Commands.runOnce;
 
 import com.pathplanner.lib.auto.AutoBuilder;
-import com.revrobotics.RelativeEncoder;
-import com.revrobotics.spark.SparkBase.PersistMode;
-import com.revrobotics.spark.SparkBase.ResetMode;
+import com.pathplanner.lib.auto.NamedCommands;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.SparkMax;
 
 import edu.wpi.first.math.MathUtil;
+import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj.XboxController;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
@@ -24,10 +23,12 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.RunCommand;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.JoystickButton;
+import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.Constants.DriveConstants;
 import frc.robot.Constants.MMotorConstants;
 import frc.robot.Constants.OIConstants;
 import frc.robot.subsystems.DriveSubsystem;
-import frc.robot.subsystems.GrabberArm;
+//import frc.robot.subsystems.GrabberArm;
 
 
 /*
@@ -43,17 +44,17 @@ public class RobotContainer {
   private final SendableChooser<Command> autoChooser = new SendableChooser<>();
 
   //spark maxes
-  private final SparkMax m_lock = new SparkMax(20, MotorType.kBrushless);
-  private final SparkMax m_lift = new SparkMax(21, MotorType.kBrushless);
+  private final SparkMax m_elevator = new SparkMax(DriveConstants.elevatorCanID, MotorType.kBrushless);
+  /**private final SparkMax m_lift = new SparkMax(21, MotorType.kBrushless);
   private final SparkMax m_grabberWheel = new SparkMax(22, MotorType.kBrushless);
-  private final SparkMax m_grabberJoint = new SparkMax(24, MotorType.kBrushless);
+  private final SparkMax m_grabberJoint = new SparkMax(24, MotorType.kBrushless);*/
 
 
-  //encoders for lock
+  /**encoders for lock
   private final RelativeEncoder m_lockencEncoder = m_lock.getEncoder();
-
+**/
   //subsystem for grabber
-  private final GrabberArm m_grabber = new GrabberArm(m_grabberJoint);
+  //private final GrabberArm m_grabber = new GrabberArm(m_grabberJoint);
 
   //timer for basic auto
   private Timer autoTimer = new Timer();
@@ -78,7 +79,6 @@ public class RobotContainer {
     //put named commands here
     //example
     //NamedCommands.registerCommand("test", null);
-
     autoChooser.addOption("Auto A", AutoBuilder.buildAuto("Auto A"));
     autoChooser.addOption("Auto B", AutoBuilder.buildAuto("Auto B"));
     SmartDashboard.putData("Auto Chooser", autoChooser);
@@ -86,7 +86,7 @@ public class RobotContainer {
     // Configure the button bindings
     configureButtonBindings();
 
-    m_grabberJoint.configure(Configs.MAXSwerveModule.grabberConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
+    //m_grabberJoint.configure(Configs.MAXSwerveModule.grabberConfig, ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
 
     // Configure default commands
     m_robotDrive.setDefaultCommand(
@@ -100,12 +100,13 @@ public class RobotContainer {
                 robotOriented),
             m_robotDrive));
 
-            m_lockencEncoder.setPosition(0);
+            //m_lockencEncoder.setPosition(0);
 
             robotOriented = true;
 
-    m_grabber.setDefaultCommand(run(() -> m_grabber.closedLoop(grabber_angle), m_grabber));
+    //m_grabber.setDefaultCommand(run(() -> m_grabber.closedLoop(grabber_angle), m_grabber));
   }
+
 
 
   /**
@@ -118,25 +119,13 @@ public class RobotContainer {
    * {@link JoystickButton}.
    */
   private void configureButtonBindings() {
-
+    
     //robot oriented mode switch, robot oriented is activated normally, invert if field oriented is desired normally
     m_driverController.y().onTrue(runOnce(() -> robotOriented = false)).onFalse(runOnce(() -> robotOriented = true));
 
-    //run lock motor until encoder reports > limit
-    m_operatorController.povLeft().whileTrue(runEnd(() -> m_lock.set(-0.1), () -> m_lock.set(0)).withTimeout(0.2));
-    m_operatorController.povRight().whileTrue(runEnd(() -> m_lock.set(0.1), () -> m_lock.set(0)).withTimeout(0.2));
-
-    //run lift up and down
-    m_operatorController.povUp().whileTrue(runEnd(() -> m_lift.set(1), () -> m_lift.set(0)));
-    m_operatorController.povDown().whileTrue(runEnd(() -> m_lift.set(-1), () -> m_lift.set(0)));
-
-    //run grabber claw intake/shoot
-    m_operatorController.leftTrigger().whileTrue(runEnd(() -> m_grabberWheel.set(-MMotorConstants.kGrabberWheelInSpeed), () -> m_grabberWheel.set(0)));
-    m_operatorController.rightTrigger().whileTrue(runEnd(() -> m_grabberWheel.set(MMotorConstants.kGrabberWheelOutSpeed), () -> m_grabberWheel.set(0)));
-    
-    //run grabber joint
-    m_operatorController.a().whileTrue(runEnd(() -> m_grabberJoint.set(MMotorConstants.kGrabberJointSpeed), () -> m_grabberJoint.set(0)));
-    m_operatorController.b().whileTrue(runEnd(() -> m_grabberJoint.set(-MMotorConstants.kGrabberJointSpeed), () -> m_grabberJoint.set(0)));
+    //elevator go up and down
+    m_operatorController.povUp().whileTrue(runEnd(() -> m_elevator.set(0.1), () -> m_elevator.set(0)));
+    m_operatorController.povDown().whileTrue(runEnd(() -> m_elevator.set(-0.1), () -> m_elevator.set(0)));
 
   }
 
@@ -148,20 +137,14 @@ public class RobotContainer {
     return run(() -> m_robotDrive.drive(0.1, 0, 0, false), m_robotDrive).withTimeout(.25);
   }
 
-  public Command raisePivot(){
-    double timeout = 1.4;
-    double speed = 0.3;
-    return run(() -> m_grabberJoint.set(speed)).withTimeout(timeout).andThen(runOnce(() -> this.m_grabberJoint.set(0)));
-  }
 
   public Command getAutonomousCommand() {
     //return autoChooser.getSelected();
     //The above line(pathplanner integration) won't work until we rewrite all subsystems to command, which is necessary for pathplanner
     
-    return this.driveForward();//.andThen(this.driveBackward().withTimeout(.25)).andThen(this.raisePivot()); 
+    return this.driveForward();
     
-    //return this.driveBackward().andThen(this.raisePivot());
-    //return null;
+
   }
 
   public void telemetry() {
@@ -169,10 +152,8 @@ public class RobotContainer {
     SmartDashboard.putNumber("drive controller left X", m_driverController.getLeftX());
     SmartDashboard.putNumber("drive controller left Y", m_driverController.getLeftY());
     SmartDashboard.putNumber("drive heading", m_robotDrive.getHeading());
-    SmartDashboard.putNumber("Grabber arm absolute position", m_grabber.getPosition());
-    SmartDashboard.putNumber("grabber PID output", m_grabber.getPIDdata()[0]);
-    SmartDashboard.putNumber("grabber FF output", m_grabber.getPIDdata()[1]);
   }
+
 
   /**
    * Use this to pass the autonomous command to the main {@link Robot} class.
