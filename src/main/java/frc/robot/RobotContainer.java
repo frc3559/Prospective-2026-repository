@@ -124,8 +124,8 @@ public class RobotContainer {
     m_driverController.y().onTrue(runOnce(() -> robotOriented = false)).onFalse(runOnce(() -> robotOriented = true));
 
     //elevator go up and down
-    m_operatorController.povUp().whileTrue(runEnd(() -> m_elevator.set(0.1), () -> m_elevator.set(0)));
-    m_operatorController.povDown().whileTrue(runEnd(() -> m_elevator.set(-0.1), () -> m_elevator.set(0)));
+    m_operatorController.povUp().whileTrue(runEnd(() -> m_elevator.set(0.25), () -> m_elevator.set(0)));
+    m_operatorController.povDown().whileTrue(runEnd(() -> m_elevator.set(-0.25), () -> m_elevator.set(0)));
 
   }
 
